@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lions Marathon Mannarkkad 2K27 Brochure</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2b3a9a,#0d1248 75%);font-family:system-ui,sans-serif;color:#fff}
+#stage{position:fixed;inset:0 0 92px 0;perspective:2200px;touch-action:none;cursor:pointer}
+#fit{position:absolute;left:50%;top:50%;width:283.5px;height:595px;margin:-297.5px 0 0 -141.75px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+#sheet,.leaf{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.45,.05,.25,1)}
+#L{left:-283.5px;right:auto;width:283.5px;transform-origin:100% 50%;transform:translateZ(3px) rotateY(180deg)}
+#R{left:283.5px;right:auto;width:275px;transform-origin:0 50%;transform:translateZ(1.5px) rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff}
+.face img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,14,60,.14),transparent 9%,transparent 91%,rgba(10,14,60,.1))}
+.back{transform:rotateY(180deg)}
+.open1 #L,.open2 #L{transform:translateZ(0) rotateY(0)}
+.open2 #R{transform:translateZ(0) rotateY(0)}
+.turned #sheet{transform:rotateY(180deg)}
+.peek #L{animation:peek 3.2s ease-in-out 1.2s infinite}
+@keyframes peek{0%,55%,100%{transform:translateZ(3px) rotateY(180deg)}75%{transform:translateZ(3px) rotateY(160deg)}}
+nav{position:fixed;left:0;right:0;bottom:0;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#hint{font-size:13px;opacity:.8;text-align:center;padding:0 12px}
+.row{display:flex;gap:10px}
+button{font:600 14px system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:9px 16px;cursor:pointer}
+button.main{background:#ffc524;color:#101a5c;border-color:#ffc524;min-width:120px}
+button:disabled{opacity:.35;cursor:default}
+#reader{position:fixed;inset:0;background:rgba(8,11,45,.97);overflow:auto;display:none;padding:64px 10px 30px;-webkit-overflow-scrolling:touch}
+#reader img{display:block;width:100%;max-width:640px;margin:0 auto 14px;border-radius:6px;cursor:zoom-in}
+#reader img.big{width:1180px;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:14px;right:14px;z-index:2;background:#ffc524;color:#101a5c;display:none}
+</style></head><body>
+<div id="stage" class="peek" aria-label="Lions Marathon brochure">
+ <div id="fit"><div id="sheet">
+  <div class="leaf" style="transform:none;left:0">
+   <div class="face" data-p="route" style="transform:translateZ(.1px)"><img src="route.webp" alt="Route, categories and schedule"></div>
+   <div class="face back" data-p="dignitaries"><img src="dignitaries.webp" alt="Organising dignitaries"></div>
+  </div>
+  <div class="leaf" id="R">
+   <div class="face" data-p="budget"><img src="budget.webp" alt="Projected budget"></div>
+   <div class="face back" data-p="sponsor"><img src="sponsor.webp" alt="Sponsorship opportunities"></div>
+  </div>
+  <div class="leaf" id="L">
+   <div class="face" data-p="intro"><img src="intro.webp" alt="Introduction"></div>
+   <div class="face back" data-p="cover"><img src="cover.webp" alt="Lions Marathon Mannarkkad 2K27, 31 January 2027"></div>
+  </div>
+ </div></div>
+</div>
+<nav><div id="hint"></div><div class="row"><button id="prev">‹ Back</button><button id="next" class="main">Open ›</button><button id="read">🔍 Read</button></div></nav>
+<div id="reader"></div><button id="close">✕ Close</button>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage'),fit=$('fit'),reader=$('reader');
+const S=[
+ {cls:'',w:283.5,x:0,p:['cover'],next:'Open ›',hint:'Tap the cover or swipe to open'},
+ {cls:'open1',w:567,x:141.75,p:['intro','sponsor'],next:'Unfold ›',hint:'Tap the folded flap to unfold'},
+ {cls:'open2',w:842,x:4.25,p:['intro','route','budget'],next:'Back page ›',hint:'Tap any panel to read it'},
+ {cls:'turned',w:283.5,x:0,p:['dignitaries'],next:'↻ Start again',hint:'Back page · tap to read'}];
+let n=0;
+function fitNow(){const s=S[n],k=Math.min(stage.clientWidth*.94/s.w,stage.clientHeight*.93/595);fit.style.transform=`scale(${k}) translateX(${s.x}px)`;}
+function go(i){n=(i+S.length)%S.length;const s=S[n];stage.className=s.cls+(n?'':' peek');$('next').textContent=s.next;$('hint').textContent=s.hint;$('prev').disabled=!n;fitNow();}
+function read(list){reader.innerHTML=list.map(p=>`<img src="${p}.webp" alt="${p}">`).join('');reader.style.display=$('close').style.display='block';reader.scrollTo(0,0);}
+function close(){reader.style.display=$('close').style.display='none';}
+$('next').onclick=()=>go(n+1);$('prev').onclick=()=>go(Math.max(0,n-1));$('read').onclick=()=>read(S[n].p);$('close').onclick=close;
+reader.onclick=e=>{if(e.target.tagName==='IMG')e.target.classList.toggle('big')};
+let sx=null,sy=0;
+stage.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;};
+stage.onpointerup=e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))return go(dx<0?n+1:Math.max(0,n-1));
+ if(Math.hypot(dx,dy)>10)return;
+ const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('.face'),p=f&&f.dataset.p;
+ if(n===0)go(1);else if(n===1&&p==='sponsor')go(2);else if(p)read([p]);};
+addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(n+1);else if(e.key==='ArrowLeft')go(Math.max(0,n-1));});
+addEventListener('resize',fitNow);
+go(0);
+</script></body></html>
